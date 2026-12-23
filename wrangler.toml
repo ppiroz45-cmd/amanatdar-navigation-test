@@ -1,0 +1,8 @@
+name = "silent-amanatdar-navigation-test-1ca9"
+compatibility_date = "2026-12-17"
+
+[observability]
+enabled = true
+
+[assets]
+directory = "."
