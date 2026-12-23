@@ -2192,7 +2192,7 @@ function supervisorLogin(){
  if(el)el.value='';
  goScreen('supervisor');
  // ورود ناظر به پایگاه داده مشترک جدا از رمز محلی سایت کنترل می‌شود.
- if(AMANAT_TEST_MODE){renderSupervisor();alert('ورود به پنل ناظر در حالت آزمایشی انجام شد؛ پایگاه داده متصل نیست.');} else {amanatSyncSupervisor().then(()=>{renderSupervisor();}alert('اطلاعات پایگاه داده مشترک دریافت شد.');}).catch(e=>{console.warn(e);alert('پنل محلی باز شد، اما همگام‌سازی پایگاه داده انجام نشد: '+(e.message||''));});
+ if(AMANAT_TEST_MODE){renderSupervisor();alert('ورود به پنل ناظر در حالت آزمایشی انجام شد؛ پایگاه داده متصل نیست.');} else {amanatSyncSupervisor().then(()=>{renderSupervisor();alert('اطلاعات پایگاه داده مشترک دریافت شد.');}).catch(e=>{console.warn(e);alert('پنل محلی باز شد، اما همگام‌سازی پایگاه داده انجام نشد: '+(e.message||''));});
  return false;
 }
 
