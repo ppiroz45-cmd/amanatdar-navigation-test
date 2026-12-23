@@ -1425,10 +1425,13 @@ function amanatAlert(message){
 window.alert=amanatAlert;
 
 /* Amanatdar remote integration draft v1 — additive only; local data is retained. */
-const AMANAT_API_URL = "https://script.google.com/macros/s/AKfycbx2NZ0yID2GhVwTgP6CttmYO-fx_Dk5ZYWXXccyzmMrK9fnyOrMaZm24pI0e5f0f_aW9w/exec";
+// نسخه آزمایشی: هیچ درخواست شبکه‌ای به پایگاه داده ارسال نمی‌شود.
+const AMANAT_TEST_MODE = true;
+const AMANAT_API_URL = '';
 window.__amanatBackendKey = window.__amanatBackendKey || '';
 window.__amanatRemoteAttachments = window.__amanatRemoteAttachments || {}; 
 async function amanatApi(action, payload={}) {
+  if(AMANAT_TEST_MODE) throw new Error('اتصال پایگاه داده در نسخه آزمایشی عمداً غیرفعال است.');
   const body = JSON.stringify({action, ...payload});
   const response = await fetch(AMANAT_API_URL, {
     method:'POST', mode:'cors', redirect:'follow',
@@ -2174,23 +2177,9 @@ function savePublicSurvey(id){
 
 
 function goScreen(id){
- try{
-  const t=document.getElementById(id);
-  if(!t){console.error('صفحه موردنظر پیدا نشد:',id);return false;}
-  document.querySelectorAll('.screen').forEach(function(x){x.classList.remove('active');x.style.display='none';});
-  t.classList.add('active');
-  t.style.display='block';
-  document.body.classList.toggle('home-mode',id==='home');
-  window.scrollTo(0,0);
-  if(id==='home'){try{renderLatest();renderHomeStats();renderPublicAnnouncement()}catch(e){console.warn(e)}}
-  if(id==='lostForm'){try{setupPersianLostDate()}catch(e){console.warn(e)}}
-  if(id==='foundForm'){try{setupPersianFoundDate()}catch(e){console.warn(e)}}
-  if(id==='lists'){try{renderLists()}catch(e){console.warn(e)}}
-  if(id==='dashboard'){try{refreshDashboard()}catch(e){console.warn(e)}}
-  if(id==='announcements'){try{loadAnnouncement()}catch(e){console.warn(e)}}
-  if(id==='supervisor'){try{renderSupervisor();renderHandovers()}catch(e){console.warn(e)}}
-  return false;
- }catch(e){console.error('navigation error',e);return false;}
+ // یک مسیر ناوبری مشترک؛ همه بررسی‌ها و پاک‌سازی‌های show حفظ می‌شوند.
+ show(id);
+ return false;
 }
 window.goScreen=goScreen;
 function supervisorLogin(){
@@ -2203,7 +2192,7 @@ function supervisorLogin(){
  if(el)el.value='';
  goScreen('supervisor');
  // ورود ناظر به پایگاه داده مشترک جدا از رمز محلی سایت کنترل می‌شود.
- amanatSyncSupervisor().then(()=>{renderSupervisor();alert('اطلاعات پایگاه داده مشترک دریافت شد.');}).catch(e=>{console.warn(e);alert('پنل محلی باز شد، اما همگام‌سازی پایگاه داده انجام نشد: '+(e.message||''));});
+ if(AMANAT_TEST_MODE){renderSupervisor();alert('ورود به پنل ناظر در حالت آزمایشی انجام شد؛ پایگاه داده متصل نیست.');} else {amanatSyncSupervisor().then(()=>{renderSupervisor();}alert('اطلاعات پایگاه داده مشترک دریافت شد.');}).catch(e=>{console.warn(e);alert('پنل محلی باز شد، اما همگام‌سازی پایگاه داده انجام نشد: '+(e.message||''));});
  return false;
 }
 
@@ -2239,7 +2228,7 @@ window.home=home;
 window.saveItem=saveItem;
 window.supervisorLogin=supervisorLogin;
 document.addEventListener('DOMContentLoaded',function(){
- setTimeout(()=>amanatSyncPublicApproved(),1200);
+ if(!AMANAT_TEST_MODE) setTimeout(()=>amanatSyncPublicApproved(),1200);
  const lost=document.getElementById('btnSaveLost');
  const found=document.getElementById('btnSaveFound');
  const sup=document.getElementById('btnSupervisorLogin');
